@@ -1,0 +1,3 @@
+export const primaryButton = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 font-medium text-white hover:bg-blue-800 active:bg-blue-900 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600";
+export const secondaryButton = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-gray-400 px-4 font-medium text-gray-900 hover:border-blue-700 hover:text-blue-800 active:bg-gray-100";
+export const searchInput = "h-11 w-full rounded-lg border border-gray-400 bg-white px-3 text-base text-gray-900 placeholder:text-gray-600 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200";

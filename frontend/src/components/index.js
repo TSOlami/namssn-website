@@ -15,7 +15,6 @@ import FormErrors from '../components/forms/FormErrors'
 import InputField from './InputField';
 import Select from './Select';
 import HeaderComponent from './nav/HeaderComponent';
-import ResourceCard from './ResourceCard';
 import FileForm from './forms/FileForm';
 import * as Skeletons from './skeletons';
 import EditProfileForm from './forms/EditProfileForm';
@@ -36,7 +35,6 @@ import PaymentHistory from './PaymentHistory';
 import VerifyAccountForm from './forms/VerifyAccountForm';
 import PaymentVerificationForm from './forms/PaymentVerificationForm';
 import BlogCard from './BlogCard';
-import ResourceSearch from './ResourceSearch';
 import PostSearch from './PostSearch';
 import ShareButton from './ShareButton';
 import VerificationAccountInput from './forms/VerifyAccountInput';
@@ -52,4 +50,4 @@ import PageLoader, { SkeletonCard, SkeletonList, InlineLoader } from './PageLoad
 import { InfiniteScrollSentinel } from './InfiniteScrollSentinel';
 import { ConfirmDialog } from './ConfirmDialog';
 
-export {UserCard, VerifyCodeInput, ShareButton, PostSearch, ResourceSearch, EditProfileForm, AddPostForm, FileForm, ResourceCard, HeaderComponent, FormErrors, InputField, Select, NavBar, Footer, SignInForm, SignUpForm, Payment, Button, Sidebar, Post, AnnouncementContainer, BottomNav, Notification, Actions, AdminCard, PostComments, RecentPayments, AdminEventsCard, EventForm, AdminAnnouncementCard, UsersCard, CommentActions, PaymentDetails, AddCategoryForm, DeleteCategoryForm, PaymentList, VerificationCodeInput, PaymentHistory, VerifyAccountForm, PaymentVerificationForm, BlogCard, VerificationAccountInput, Team, TechTeam, Modal, SendMailModal, SendPersonalMailModal, ConfirmDialog, ErrorBoundary, PageLoader, SkeletonCard, SkeletonList, InlineLoader, InfiniteScrollSentinel, Skeletons };
+export {UserCard, VerifyCodeInput, ShareButton, PostSearch, EditProfileForm, AddPostForm, FileForm, HeaderComponent, FormErrors, InputField, Select, NavBar, Footer, SignInForm, SignUpForm, Payment, Button, Sidebar, Post, AnnouncementContainer, BottomNav, Notification, Actions, AdminCard, PostComments, RecentPayments, AdminEventsCard, EventForm, AdminAnnouncementCard, UsersCard, CommentActions, PaymentDetails, AddCategoryForm, DeleteCategoryForm, PaymentList, VerificationCodeInput, PaymentHistory, VerifyAccountForm, PaymentVerificationForm, BlogCard, VerificationAccountInput, Team, TechTeam, Modal, SendMailModal, SendPersonalMailModal, ConfirmDialog, ErrorBoundary, PageLoader, SkeletonCard, SkeletonList, InlineLoader, InfiniteScrollSentinel, Skeletons };

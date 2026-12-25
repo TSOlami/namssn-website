@@ -15,6 +15,7 @@ const createFileList = async (response) => {
               date: formattedDate,
               semester: resource.level,
               isLarge: resource.isLarge,
+              size: resource.size,
               course: resource.course
             }
           };

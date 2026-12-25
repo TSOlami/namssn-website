@@ -1,7 +1,7 @@
 import uploadResource from "./resourcesUtils/uploadResource.js";
 import * as fs from 'fs';
 import createFileList from "./resourcesUtils/createFileList.js";
-import checkUploader from "./resourcesUtils/checkUploader.js";
+import getResource from "./resourcesUtils/getResource.js";
 import removeResource from "./resourcesUtils/removeResource.js";
 import getResourcesByLevel from "./resourcesUtils/getResourcesByLevel.js";
 import getLastSixResources from "./resourcesUtils/getLastSixResources.js";
@@ -79,7 +79,7 @@ const postResource = async (req, res) => {
         const message_id = res?.data?.result?.message_id;
         fileUrl = `https://t.me/c/${chatId2}/${message_id}`
       }
-      const response = await uploadResource(filename, description, userId, uploaderName, fileUrl, semester, isLarge=isLarge, course, bot_token);
+      const response = await uploadResource(filename, description, userId, uploaderName, fileUrl, semester, isLarge=isLarge, course, bot_token, file.size);
       if (response) {
         const formattedResponse = {[fileUrl]: {
         uploaderUsername: response[2], title: filename,
@@ -117,15 +117,13 @@ const getSpecifiedResources = async (level) => {
 
 const deleteResource = async (req, res) => {
   const fileUrl = req.params.filename.split('+')[0];
-  const senderId = req.body._id;
-  const resourceId = await checkUploader(fileUrl, senderId);
-  if (resourceId || (req.user && req.user.role === 'admin')) {
-    await removeResource(resourceId, senderId)
-    return ("Access Approved");
-  } else {
-      console.log("Uploader not found")
-      return ("Access Denied");
-  }
+  const resource = await getResource(fileUrl);
+  const ownerId = resource?.user?._id?.toString();
+  // Identity comes from the session, never from the request body
+  const canDelete = resource && (req.user.role === 'admin' || ownerId === req.user._id.toString());
+  if (!canDelete) return ("Access Denied");
+  await removeResource(resource._id, ownerId);
+  return ("Access Approved");
 }
 
 

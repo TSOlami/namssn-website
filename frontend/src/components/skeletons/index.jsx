@@ -90,28 +90,19 @@ export const AnnouncementListSkeleton = ({ count = 4 }) => (
 );
 
 // ============================================================
-// RESOURCE CARD SKELETON - Matches ResourceCard component
+// RESOURCE LIST SKELETON - Matches ResourceItem rows
 // ============================================================
-export const ResourceCardSkeleton = () => (
-  <div className="animate-pulse bg-white rounded-lg shadow-md p-4 w-[280px] h-[200px]">
-    <div className="flex items-start justify-between mb-3">
-      <div className="h-10 w-10 bg-gray-200 rounded" />
-      <div className="h-6 bg-gray-200 rounded w-16" />
-    </div>
-    <div className="h-5 bg-gray-200 rounded w-3/4 mb-2" />
-    <div className="h-3 bg-gray-200 rounded w-full mb-1" />
-    <div className="h-3 bg-gray-200 rounded w-5/6 mb-3" />
-    <div className="flex justify-between items-center mt-auto">
-      <div className="h-3 bg-gray-200 rounded w-20" />
-      <div className="h-3 bg-gray-200 rounded w-16" />
-    </div>
-  </div>
-);
-
 export const ResourceListSkeleton = ({ count = 4 }) => (
-  <div className="px-[1em] md:px-[2em] lg:px-[0.3em] pt-4 flex flex-wrap gap-4 justify-around">
+  <div className="animate-pulse divide-y divide-gray-200" aria-hidden="true">
     {Array.from({ length: count }).map((_, i) => (
-      <ResourceCardSkeleton key={i} />
+      <div key={i} className="flex items-center gap-3 py-3">
+        <div className="h-6 w-6 flex-shrink-0 rounded bg-gray-200" />
+        <div className="flex-1 space-y-2">
+          <div className="h-4 w-3/4 rounded bg-gray-200" />
+          <div className="h-3 w-1/2 rounded bg-gray-200" />
+        </div>
+        <div className="h-11 w-[4.5rem] flex-shrink-0 rounded-lg bg-gray-200" />
+      </div>
     ))}
   </div>
 );
@@ -349,16 +340,10 @@ export const UserListSkeleton = ({ count = 6 }) => (
 // ============================================================
 // LEVEL DROPDOWN SKELETON - For Resources page levels
 // ============================================================
-export const LevelDropdownSkeleton = () => (
-  <div className="animate-pulse px-4 pt-6 pb-4 flex items-center flex-col">
-    <div className="w-full h-8 bg-gray-300 rounded-lg" />
-  </div>
-);
-
 export const ResourcePageSkeleton = () => (
-  <div className="lg:pt-5 gap:4 w-full">
+  <div className="animate-pulse" aria-hidden="true">
     {Array.from({ length: 5 }).map((_, i) => (
-      <LevelDropdownSkeleton key={i} />
+      <div key={i} className="mt-4 h-12 w-full rounded-lg bg-gray-200" />
     ))}
   </div>
 );

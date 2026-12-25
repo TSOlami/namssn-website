@@ -35,6 +35,10 @@ const resourceSchema = mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Size in bytes. Missing on resources uploaded before this field existed.
+    size: {
+      type: Number,
+    },
     course: {
       type: String,
       required: true,

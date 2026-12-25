@@ -4,6 +4,8 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Stops hover styles sticking after a tap on touch screens
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     fontSize: {
       xs: ['0.75rem', '1rem'],   // 12px / 16px

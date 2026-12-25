@@ -1,10 +1,10 @@
 import Select from 'react-select';
 import { useEffect, useState } from "react";
-import { Post, ResourceCard } from "../components";
+import { Post } from "../components";
+import { ResourceList } from "../components/resources";
 import { HeaderComponent, Sidebar, UserCard } from "../components";
-import { formatDateToTime } from "../utils";
 import { UserListSkeleton, ResourceListSkeleton, PostListSkeleton } from "../components/skeletons";
-import { getResourcesUrl } from "../config/api";
+import { toResources } from "../utils/resources";
 import { useSearchQuery } from "../redux";
 
 const Search = () => {
@@ -36,7 +36,7 @@ const borderStyle = "border-b-[2px] border-blue-400"
 const unselectBorderStyle = "border-b-[1px] border-gray-400"
     
 if (data && !isError && Object.keys(data).length !== 0) {
-    const resources = Array.isArray(data?.resources) ? data.resources : [];
+    const resources = toResources(data?.resources);
 
 const handleChange = (val) => {
     localStorage.setItem('selectedFilter', val.value)
@@ -135,49 +135,13 @@ return (
                     <div className="font-serif text-lg text-gray-400">
                         <span>Resources</span>
                     </div>
-                    <div className="lg:px-[0.3em] flex flex-wrap gap-4 justify-around">
-                    {resources.map((resource, index) => {
-                        const fileKey = Object.keys(resource || {})[0];
-                        const item = fileKey ? resource?.[fileKey] : null;
-                        if (!fileKey || !item) return null;
-                        const base = (getResourcesUrl() ?? '/api/v1/users/resources/').replace(/\/$/, '');
-                        const isLarge = item?.isLarge ?? false;
-                        const fileUrl = isLarge ? fileKey : `${base}/${fileKey}+${encodeURIComponent(item?.title ?? '')}`;
-                        const fileUrl2 = isLarge ? fileKey : undefined;
-                        return (
-                        <ResourceCard key={index} fileUrl={fileUrl} fileUrl2={fileUrl2} description={item?.description}
-                        uploaderUsername={item?.uploaderUsername} uploaderId={item?.uploaderId}
-                        title={item?.title ?? fileKey ?? "resource"}
-                        date={item?.date ? formatDateToTime(new Date(item.date)) : ''}
-                        semester={item?.semester ?? item?.level} course={item?.course} isLarge={isLarge}
-                        />
-                        );
-                    })}
-                    </div>
+                    <div className="pr-4"><ResourceList resources={resources} showLevel /></div>
                 </div>}
                 {!isLoading && !isError && filter==='resources' && resources.length > 0 ? (<div className="ml-6 mt-4">
                     <div className="font-serif text-lg text-gray-400">
                         <span>Resources</span>
                     </div>
-                    <div className="lg:px-[0.3em] flex flex-wrap gap-4 justify-around">
-                    {resources.map((resource, index) => {
-                        const fileKey = Object.keys(resource || {})[0];
-                        const item = fileKey ? resource?.[fileKey] : null;
-                        if (!fileKey || !item) return null;
-                        const base = (getResourcesUrl() ?? '/api/v1/users/resources/').replace(/\/$/, '');
-                        const isLarge = item?.isLarge ?? false;
-                        const fileUrl = isLarge ? fileKey : `${base}/${fileKey}+${encodeURIComponent(item?.title ?? '')}`;
-                        const fileUrl2 = isLarge ? fileKey : undefined;
-                        return (
-                        <ResourceCard key={index} fileUrl={fileUrl} fileUrl2={fileUrl2} description={item?.description}
-                        uploaderUsername={item?.uploaderUsername} uploaderId={item?.uploaderId}
-                        title={item?.title ?? fileKey ?? "resource"}
-                        date={item?.date ? formatDateToTime(new Date(item.date)) : ''}
-                        semester={item?.semester ?? item?.level} course={item?.course} isLarge={isLarge}
-                        />
-                        );
-                    })}
-                    </div>
+                    <div className="pr-4"><ResourceList resources={resources} showLevel /></div>
                 </div>) : !isLoading && filter==='resources' && (
                 <div className="flex flex-col items-center relative top-[13em]">
                     <div><span className="font-serif sm:text-md lg:text-lg text-gray-400"> No matching resource </span></div>

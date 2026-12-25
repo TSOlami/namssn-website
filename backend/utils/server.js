@@ -44,18 +44,18 @@ function createServer() {
     legacyHeaders: false,
   });
 
-  // Apply general rate limiting to all requests
-  app.use(generalLimiter);
+  // Saving a course for offline use fetches many files at once, and a whole campus
+  // can share one IP. Files get their own budget so they never lock students out of the app.
+  const fileLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
+    message: { message: 'Too many file downloads from this network, please try again after 15 minutes' },
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  const isFileDownload = (req) => ['GET', 'HEAD'].includes(req.method) && /^\/api\/[^/]+\/users\/resources\/[^/]+/.test(req.path);
 
-  // Compress JSON and other responses (gzip) to reduce payload over the wire
-  app.use(compression());
-
-  // Middleware setup
-  app.use(express.json({ limit: '10mb' })); // Parse JSON request bodies
-  app.use(express.urlencoded({ extended: true })); // Parse URL-encoded request bodies
-  app.use(cookieParser()); // Parse cookies
-  
-  // CORS configuration
+  // CORS runs before the limiters so browsers can read a 429 instead of an opaque network error
   const corsOptions = {
     origin: process.env.NODE_ENV === 'production' 
       ? process.env.FRONTEND_URL || true 
@@ -65,6 +65,17 @@ function createServer() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   };
   app.use(cors(corsOptions));
+
+  // Apply general rate limiting to all requests
+  app.use((req, res, next) => (isFileDownload(req) ? fileLimiter : generalLimiter)(req, res, next));
+
+  // Compress JSON and other responses (gzip) to reduce payload over the wire
+  app.use(compression());
+
+  // Middleware setup
+  app.use(express.json({ limit: '10mb' })); // Parse JSON request bodies
+  app.use(express.urlencoded({ extended: true })); // Parse URL-encoded request bodies
+  app.use(cookieParser()); // Parse cookies
   
   app.use(bodyParser.json());
   app.use(fileUpload({
@@ -86,11 +97,14 @@ function createServer() {
         `/api/${apiVersion}/users/blogs`,
         `/api/${apiVersion}/users/feed`,
         `/api/${apiVersion}/users/posts`,
-        `/api/${apiVersion}/users/resources`,
       ];
 
       if (cacheablePrefixes.some((prefix) => path.startsWith(prefix))) {
         res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      } else if (/\/resources\/?$/.test(path)) {
+        // Lists revalidate by ETag so uploads and deletes show up at once.
+        // Individual files set their own long-lived header in getTelFile.
+        res.setHeader('Cache-Control', 'no-cache');
       }
     }
     next();

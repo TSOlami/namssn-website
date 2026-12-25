@@ -1,7 +1,7 @@
 import Resource from '../../models/resourceModel.js';
 import User from '../../models/userModel.js';
 
-const uploadResource = async (filename, description, userId, uploaderName, fileUrl, level, isLarge, course, bot_token) => {
+const uploadResource = async (filename, description, userId, uploaderName, fileUrl, level, isLarge, course, bot_token, size) => {
     try {
         const newResource = new Resource({
             title: filename,
@@ -12,6 +12,7 @@ const uploadResource = async (filename, description, userId, uploaderName, fileU
             level: level,
             isLarge: isLarge,
             course: course,
+            size: size,
             botToken: bot_token
         });
         const savedResource = await newResource.save();        

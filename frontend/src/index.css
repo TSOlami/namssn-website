@@ -320,3 +320,22 @@
     transform: translateY(-6.5px) rotate(-45deg);
   }
 }
+
+/* Touch behaviour */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px */
+@media (pointer: coarse) {
+  input:not(.verification-code-input input),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

@@ -1,6 +1,7 @@
 /* eslint-env node */
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -15,10 +16,70 @@ function getApiTarget(mode) {
 	return mode === "development" ? "http://localhost:5000" : "https://api-namssn-futminna.onrender.com";
 }
 
+const offlineSupport = VitePWA({
+	// The app asks before switching versions (see OfflineManager)
+	registerType: "prompt",
+	injectRegister: false,
+	manifest: {
+		id: "/",
+		name: "NAMSSN FUTMINNA",
+		short_name: "NAMSSN",
+		description: "Course materials, e-tests and announcements for mathematical science students at FUT Minna.",
+		start_url: "/home",
+		display: "standalone",
+		theme_color: "#ffffff",
+		background_color: "#ffffff",
+		icons: [
+			{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+			{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+			{ src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+		],
+		shortcuts: [
+			{ name: "Saved files", url: "/resources/saved" },
+			{ name: "Learning resources", url: "/resources" },
+		],
+	},
+	workbox: {
+		// The app shell and PDF viewer. Photos, illustrations and admin screens load on demand.
+		globPatterns: ["index.html", "favicon.ico", "assets/js/*.js", "assets/css/*.css", "assets/mjs/*.mjs", "assets/png/{logo,ProfileImg}-*.png", "pdf-fonts/*.pfb"],
+		globIgnores: ["assets/js/Admin*.js"],
+		navigateFallback: "index.html",
+		navigateFallbackDenylist: [/^\/api\//],
+		cleanupOutdatedCaches: true,
+		runtimeCaching: [
+			{
+				// Resource lists only. Files are saved on request, in IndexedDB.
+				urlPattern: ({ url }) => /\/api\/v1\/users\/(?:[^/]+\/)?resources\/?$/.test(url.pathname),
+				handler: "NetworkFirst",
+				options: {
+					cacheName: "resource-lists",
+					networkTimeoutSeconds: 5,
+					cacheableResponse: { statuses: [200] },
+					matchOptions: { ignoreVary: true },
+				},
+			},
+			{
+				urlPattern: ({ url }) => url.origin === "https://fonts.googleapis.com",
+				handler: "StaleWhileRevalidate",
+				options: { cacheName: "font-styles" },
+			},
+			{
+				urlPattern: ({ url }) => url.origin === "https://fonts.gstatic.com",
+				handler: "CacheFirst",
+				options: {
+					cacheName: "font-files",
+					cacheableResponse: { statuses: [0, 200] },
+					expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+				},
+			},
+		],
+	},
+});
+
 export default defineConfig(({ mode }) => {
 	const API_TARGET = getApiTarget(mode);
 	return {
-	plugins: [react()],
+	plugins: [react(), offlineSupport],
 	server: {
 		port: 3000,
 		proxy: {
@@ -44,24 +105,6 @@ export default defineConfig(({ mode }) => {
 					'vendor-redux': ['@reduxjs/toolkit', 'react-redux'],
 					'vendor-ui': ['framer-motion', 'react-icons', 'react-toastify'],
 					'vendor-forms': ['formik', 'yup'],
-					
-					// Feature-based chunks
-					'pages-public': [
-						'./src/pages/Landing',
-						'./src/pages/Signin',
-						'./src/pages/Signup',
-						'./src/pages/AboutUsPage',
-						'./src/pages/EventsPage',
-						'./src/pages/BlogPage',
-					],
-					'pages-admin': [
-						'./src/pages/AdminDashboard',
-						'./src/pages/AdminPayment',
-						'./src/pages/AdminEvents',
-						'./src/pages/AdminAnnouncement',
-						'./src/pages/AdminBlogs',
-						'./src/pages/VerifyUsers',
-					],
 				},
 				chunkFileNames: 'assets/js/[name]-[hash].js',
 				entryFileNames: 'assets/js/[name]-[hash].js',

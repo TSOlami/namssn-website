@@ -676,10 +676,7 @@ const getUserResources = asyncHandler(async (req, res) => {
 // access	Private
 const getFile = asyncHandler(async (req, res) => {
   try {
-    const file = await getTelFile(req, res)
-    if (file) {
-      res.send(file)
-    }
+    await getTelFile(req, res)
   } catch (err) {
     console.error("Error:", err);
     // Handle the error appropriately
@@ -699,6 +696,7 @@ const getSpecifiedLevelResources = asyncHandler(async (req, res) => {
     }
   } catch (err) {
     console.log(err)
+    res.status(500).json({ message: 'Unable to load resources' })
   }
 });
 

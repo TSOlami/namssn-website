@@ -363,7 +363,7 @@ router
 router
   .route('/resources/:filename')
   .get(getFile)
-  .delete(deleteUserResources)
+  .delete(protect, deleteUserResources)
 
 router
   .route('/resources')

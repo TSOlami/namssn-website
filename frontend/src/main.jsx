@@ -10,6 +10,8 @@ import {
 import { Provider } from 'react-redux';
 import App from './App.jsx';
 import './index.css';
+// Loaded here to catch the browser's one-time install event
+import './hooks/useInstallPrompt';
 
 import store from './redux/store/store';
 import { ErrorBoundary } from "./components";
@@ -44,6 +46,7 @@ const PaymentHistory = lazy(() => import('./components/PaymentHistory'));
 const Resources = lazy(() => import('./pages/Resources'));
 const LevelResources = lazy(() => import('./pages/LevelResources'));
 const FilePreview = lazy(() => import('./pages/FilePreview'));
+const SavedResources = lazy(() => import('./pages/SavedResources'));
 
 const ETestHome = lazy(() => import('./pages/ETestHome'));
 const ETestCourse = lazy(() => import('./pages/ETestCourse'));
@@ -157,6 +160,24 @@ const router = createBrowserRouter(
         } 
       />
 
+      {/* Open to signed-out users: files already on the device must not be locked behind an expired session */}
+      <Route 
+        path="/resources/saved" 
+        element={
+          <SuspenseWrapper>
+            <SavedResources />
+          </SuspenseWrapper>
+        } 
+      />
+      <Route 
+        path="/resources/preview/:title" 
+        element={
+          <SuspenseWrapper>
+            <FilePreview />
+          </SuspenseWrapper>
+        } 
+      />
+
       <Route element={<ProtectedRoutes />}>
         <Route 
           path="/home" 
@@ -204,14 +225,6 @@ const router = createBrowserRouter(
           element={
             <SuspenseWrapper>
               <LevelResources />
-            </SuspenseWrapper>
-          } 
-        />
-        <Route 
-          path="/resources/preview/:title" 
-          element={
-            <SuspenseWrapper>
-              <FilePreview />
             </SuspenseWrapper>
           } 
         />
